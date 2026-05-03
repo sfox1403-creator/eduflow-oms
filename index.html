@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduFlow OMS — 유아교재 통합 주문관리 시스템</title>
+<meta name="description" content="주문관리, AS처리, 반품관리, 재고관리, 대금청구, 세금관리, 배송추적 등 교재 유통의 전 업무를 하나의 시스템으로. 24시간 주문접수, 자연어 주문 지원.">
+<meta name="keywords" content="교재 주문관리, 유아교육 시스템, EduFlow OMS, 교재 유통, 지사관리">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EduFlow OMS — 유아교재 통합 주문관리 시스템">
+<meta property="og:description" content="주문관리, AS처리, 반품관리, 재고관리, 대금청구, 세금관리, 배송추적 등 교재 유통의 전 업무를 하나의 시스템으로.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f5f3ee;--bg2:#eceae3;--white:#ffffff;
+  --ink:#14120e;--ink2:#3d3a34;--ink3:#7a776e;
+  --gold:#b8922a;--gold-lt:#f0d896;--gold-bg:#fdf6e3;--gold-dim:#8a6e2f;
+  --teal:#116b5c;--teal-lt:#c8ede7;--teal-bg:#eaf7f4;
+  --purple:#4a3a8a;--purple-lt:#dcd8f5;--purple-bg:#f2f0fc;
+  --border:rgba(20,18,14,.1);--r:14px;--r-lg:22px;
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Noto Sans KR',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:64px;padding:0 6%;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(245,243,238,.94);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);}
+.logo{font-family:var(--mono);font-size:.78rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink);}
+.logo span{color:var(--gold);}
+.nav-links{display:flex;align-items:center;gap:26px;list-style:none;}
+.nav-links a{font-size:.82rem;font-weight:500;color:var(--ink2);
+  text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--gold);}
+.btn-nav{background:var(--ink);color:#fff;border:none;cursor:pointer;
+  font-family:var(--sans);font-size:.82rem;font-weight:600;
+  padding:8px 18px;border-radius:8px;transition:.2s;}
+.btn-nav:hover{background:var(--gold);}
+
+/* HERO */
+.hero{min-height:100vh;padding:120px 6% 80px;
+  display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:center;
+  background:var(--ink);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;right:-150px;
+  width:650px;height:650px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,146,42,.11) 0%,transparent 65%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-80px;
+  width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle,rgba(17,107,92,.09) 0%,transparent 65%);pointer-events:none;}
+.hero-left{position:relative;z-index:1;}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;}
+.hero h1{font-family:var(--serif);font-size:3rem;font-weight:700;
+  color:#fff;line-height:1.2;margin-bottom:1.3rem;}
+.hero h1 em{font-style:italic;color:var(--gold-lt);}
+.hero-desc{font-size:.94rem;color:rgba(255,255,255,.62);line-height:1.88;
+  margin-bottom:.8rem;max-width:480px;}
+.hero-kw{font-size:.84rem;font-weight:700;color:var(--gold);
+  margin-bottom:2rem;letter-spacing:.02em;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:2rem;}
+.btn-fill{background:var(--gold);color:var(--ink);border:none;cursor:pointer;
+  font-family:var(--sans);font-size:.9rem;font-weight:700;
+  padding:13px 24px;border-radius:10px;display:inline-flex;align-items:center;
+  gap:7px;transition:.2s;text-decoration:none;}
+.btn-fill:hover{background:var(--gold-lt);}
+.btn-fill svg,.btn-stroke svg{width:15px;height:15px;stroke:currentColor;fill:none;
+  stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.btn-stroke{background:transparent;color:rgba(255,255,255,.75);
+  border:1.5px solid rgba(255,255,255,.22);cursor:pointer;
+  font-family:var(--sans);font-size:.9rem;font-weight:600;
+  padding:13px 24px;border-radius:10px;transition:.2s;}
+.btn-stroke:hover{border-color:rgba(255,255,255,.5);color:#fff;}
+.hero-contact a{display:block;font-size:.83rem;color:rgba(255,255,255,.48);
+  text-decoration:none;line-height:2;transition:color .2s;}
+.hero-contact a:hover{color:var(--gold-lt);}
+/* hero right — edition cards */
+.hero-right{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;}
+.ed-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;padding:18px 20px;transition:.2s;}
+.ed-card:hover{background:rgba(255,255,255,.09);}
+.ec-tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:.45rem;}
+.ec-name{font-size:.97rem;font-weight:700;color:#fff;margin-bottom:.3rem;}
+.ec-desc{font-size:.77rem;color:rgba(255,255,255,.48);line-height:1.55;}
+.ec-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:.65rem;}
+.ec-chip{font-size:.63rem;font-weight:600;padding:2px 8px;border-radius:4px;}
+.chip-gold{background:rgba(184,146,42,.18);color:var(--gold-lt);
+  border:1px solid rgba(184,146,42,.25);}
+.chip-teal{background:rgba(17,107,92,.2);color:var(--teal-lt);
+  border:1px solid rgba(17,107,92,.3);}
+
+/* TRUST BAR */
+.trust-bar{background:var(--gold);padding:18px 6%;
+  display:flex;justify-content:center;gap:0;flex-wrap:wrap;}
+.tb-item{display:flex;align-items:center;gap:12px;padding:8px 30px;
+  border-right:1px solid rgba(20,18,14,.15);}
+.tb-item:last-child{border-right:none;}
+.tb-num{font-family:var(--mono);font-size:1.35rem;font-weight:700;color:var(--ink);}
+.tb-text{font-size:.73rem;font-weight:600;color:var(--ink2);line-height:1.4;}
+
+/* SECTION */
+.sec-tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:.65rem;}
+h2.serif{font-family:var(--serif);font-size:1.95rem;font-weight:700;
+  line-height:1.3;margin-bottom:.75rem;}
+.sec-body{font-size:.92rem;color:var(--ink3);line-height:1.8;
+  max-width:600px;margin-bottom:1.6rem;}
+section{padding:72px 6%;}
+
+/* OVERVIEW */
+.overview{background:var(--white);}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  margin:1.6rem 0 2.4rem;}
+.sc{border-radius:11px;padding:18px 14px;text-align:center;}
+.sc-num{font-family:var(--mono);font-size:1.7rem;font-weight:700;
+  color:var(--gold-lt);margin-bottom:.3rem;}
+.sc-lbl{font-size:.7rem;color:rgba(255,255,255,.68);line-height:1.4;}
+.sc.teal{background:var(--teal);}
+.sc.ink{background:var(--ink);}
+.sc.pur{background:#3a2a6a;}
+.sc.gol{background:#5a4020;}
+/* edition table */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);}
+table.etbl{width:100%;border-collapse:collapse;font-size:.84rem;}
+table.etbl thead tr{background:var(--ink);color:#fff;}
+table.etbl thead th{padding:12px 14px;font-weight:700;text-align:center;font-size:.8rem;line-height:1.45;}
+table.etbl thead th:first-child{text-align:left;background:#1e1c17;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;}
+table.etbl thead .th-m{background:#2c5f52;}
+table.etbl thead .th-w{background:#3d3080;}
+table.etbl thead .th-p{background:#1a6b5c;}
+table.etbl tbody tr:nth-child(even){background:var(--bg);}
+table.etbl tbody tr:hover{background:#f0ede5;}
+table.etbl tbody td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--ink2);}
+table.etbl tbody td:first-child{font-weight:600;color:var(--ink3);font-size:.79rem;}
+table.etbl tbody td:not(:first-child){text-align:center;}
+.vy{color:var(--teal);font-weight:700;}
+.vn{color:var(--ink3);}
+.vp{color:var(--gold-dim);font-size:.78rem;font-weight:600;}
+
+/* WORKFLOW */
+.workflow{background:var(--bg);}
+.hl{background:var(--gold-bg);border:1px solid rgba(184,146,42,.3);
+  border-radius:12px;padding:18px 22px;display:flex;align-items:center;
+  gap:18px;margin-bottom:1.8rem;}
+.hl-num{font-family:var(--mono);font-size:1.7rem;font-weight:700;
+  color:var(--gold);flex-shrink:0;}
+.hl-t{font-weight:700;font-size:.93rem;color:var(--gold-dim);margin-bottom:.3rem;}
+.hl-d{font-size:.82rem;color:var(--ink3);line-height:1.65;}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+.step{background:var(--white);border-radius:12px;padding:18px 20px;}
+.step-n{font-family:var(--mono);font-size:.72rem;font-weight:700;
+  color:var(--teal);letter-spacing:.06em;margin-bottom:.45rem;}
+.step-t{font-weight:700;font-size:.93rem;color:var(--ink);margin-bottom:.35rem;}
+.step-d{font-size:.82rem;color:var(--ink3);line-height:1.62;}
+
+/* FEATURES */
+.features{background:var(--white);}
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.fc{background:var(--bg);border-radius:13px;padding:22px;}
+.fc-lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:.45rem;}
+.fc-t{font-weight:700;font-size:.97rem;color:var(--ink);margin-bottom:.25rem;}
+.fc-s{font-size:.76rem;color:var(--ink3);margin-bottom:.85rem;}
+.fc ul{list-style:none;}
+.fc ul li{font-size:.81rem;color:var(--ink2);line-height:1.65;
+  padding:.22rem 0 .22rem 13px;position:relative;}
+.fc ul li::before{content:'●';position:absolute;left:0;
+  font-size:.42rem;color:var(--gold);top:.44rem;}
+
+/* AGENT */
+.agent{background:var(--bg);}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.ac{border-radius:13px;padding:22px;}
+.ac.win{background:var(--purple-bg);border:1.5px solid var(--purple-lt);}
+.ac.web{background:var(--teal-bg);border:1.5px solid var(--teal-lt);}
+.ac-tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:.55rem;}
+.ac-tag.win{color:var(--purple);}
+.ac-tag.web{color:var(--teal);}
+.ac-n{font-weight:700;font-size:1.02rem;margin-bottom:.25rem;}
+.ac-n.win{color:var(--purple);}
+.ac-n.web{color:var(--teal);}
+.ac-s{font-size:.79rem;color:var(--ink3);margin-bottom:.9rem;}
+.ac ul{list-style:none;}
+.ac ul li{font-size:.81rem;color:var(--ink2);line-height:1.65;
+  padding:.2rem 0 .2rem 13px;position:relative;}
+.ac ul li::before{content:'●';position:absolute;left:0;
+  font-size:.4rem;color:var(--gold);top:.44rem;}
+.combo{background:var(--white);border:1.5px dashed var(--gold);
+  border-radius:12px;padding:18px 22px;margin-bottom:2.2rem;}
+.combo-t{font-weight:700;font-size:.93rem;color:var(--gold-dim);margin-bottom:.3rem;}
+.combo-d{font-size:.82rem;color:var(--ink3);line-height:1.65;}
+/* AI box */
+.ai-box{background:var(--ink);border-radius:var(--r-lg);padding:34px;}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;}
+.ai-tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:.55rem;}
+.ai-h{font-family:var(--serif);font-size:1.45rem;font-weight:700;
+  color:#fff;margin-bottom:.75rem;}
+.ai-d{font-size:.87rem;color:rgba(255,255,255,.6);line-height:1.8;margin-bottom:.75rem;}
+.ai-eff{font-size:.86rem;font-weight:700;color:var(--teal-lt);
+  background:rgba(17,107,92,.18);border-radius:7px;padding:8px 14px;
+  margin-bottom:1.1rem;}
+.ai-ft{font-size:.84rem;font-weight:700;color:rgba(255,255,255,.75);margin-bottom:.45rem;}
+.ai-fl{list-style:none;}
+.ai-fl li{font-size:.82rem;color:rgba(255,255,255,.52);line-height:1.7;
+  padding:.18rem 0 .18rem 14px;position:relative;}
+.ai-fl li::before{content:'◆';position:absolute;left:0;
+  font-size:.42rem;color:var(--gold);top:.44rem;}
+.ai-ex-l{font-size:.76rem;font-weight:600;color:var(--ink3);margin-bottom:.45rem;}
+.ai-in{background:#1a1814;border-radius:9px;padding:14px 16px;
+  font-size:.87rem;color:rgba(255,255,255,.82);line-height:1.6;
+  margin-bottom:.9rem;font-style:italic;}
+.ai-rl{font-size:.76rem;font-weight:600;color:var(--teal-lt);margin-bottom:.5rem;}
+table.ai-r{width:100%;border-collapse:collapse;font-size:.8rem;}
+table.ai-r thead tr{background:rgba(17,107,92,.18);}
+table.ai-r th{padding:7px 9px;text-align:center;font-weight:700;
+  color:rgba(255,255,255,.72);font-size:.76rem;}
+table.ai-r td{padding:7px 9px;text-align:center;
+  border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.56);}
+table.ai-r td.tot{font-weight:700;color:var(--teal-lt);}
+
+/* COMPARISON */
+.comparison{background:var(--white);}
+.cmp-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);}
+table.cmp{width:100%;border-collapse:collapse;font-size:.81rem;}
+table.cmp thead th{padding:11px 13px;font-weight:700;text-align:center;
+  font-size:.78rem;line-height:1.45;}
+table.cmp thead th:first-child{text-align:left;background:#1e1c17;
+  color:rgba(255,255,255,.65);font-family:var(--mono);
+  font-size:.67rem;letter-spacing:.05em;width:38%;}
+table.cmp thead .th-m{background:#2c5f52;color:#fff;}
+table.cmp thead .th-w{background:#3d3080;color:#fff;}
+table.cmp thead .th-p{background:#1a6b5c;color:#fff;}
+.csub{font-size:.67rem;font-weight:400;opacity:.75;display:block;margin-top:1px;}
+table.cmp tbody tr:nth-child(even){background:var(--bg);}
+table.cmp tbody tr:hover{background:#f0ede5;}
+table.cmp tbody td{padding:7px 13px;border-bottom:1px solid var(--border);color:var(--ink2);}
+table.cmp tbody td:not(:first-child){text-align:center;}
+.cy{color:var(--teal);font-weight:700;}
+.cn{color:var(--ink3);}
+.cp{color:var(--gold-dim);font-size:.76rem;font-weight:600;}
+
+/* ONBOARDING */
+.onboarding{background:var(--bg);}
+.ob-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.2rem;}
+.ob-c{background:var(--white);border-radius:13px;padding:20px;}
+.ob-n{font-family:var(--mono);font-size:1.5rem;font-weight:700;
+  color:var(--gold);margin-bottom:.45rem;}
+.ob-t{font-weight:700;font-size:.93rem;color:var(--ink);margin-bottom:.65rem;}
+.ob-c ul{list-style:none;}
+.ob-c ul li{font-size:.79rem;color:var(--ink2);line-height:1.65;
+  padding:.18rem 0 .18rem 11px;position:relative;}
+.ob-c ul li::before{content:'●';position:absolute;left:0;
+  font-size:.38rem;color:var(--gold);top:.44rem;}
+.ob-note{background:var(--white);border-left:3px solid var(--gold);
+  padding:13px 17px;border-radius:0 9px 9px 0;margin-bottom:1.4rem;}
+.ob-note p{font-size:.82rem;color:var(--ink3);line-height:1.7;}
+.ob-note p+p{margin-top:.35rem;}
+.pkg-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pkg-r{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 13px;background:var(--white);border-radius:7px;
+  border:1px solid var(--border);}
+.pkg-k{font-size:.83rem;color:var(--ink3);}
+.pkg-v{font-size:.83rem;font-weight:700;color:var(--teal);}
+.pkg-v.sel{color:var(--gold-dim);}
+
+/* CTA */
+.cta-sec{background:var(--ink);padding:72px 6%;}
+.cta-in{max-width:920px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.cta-in h2{font-family:var(--serif);font-size:1.9rem;font-weight:700;
+  color:#fff;line-height:1.3;margin-bottom:.9rem;}
+.cta-in h2 em{color:var(--gold-lt);font-style:italic;}
+.cta-in p{font-size:.87rem;color:rgba(255,255,255,.5);line-height:1.8;margin-bottom:1.4rem;}
+.ct-links a{display:flex;align-items:center;gap:8px;font-size:.9rem;
+  font-weight:600;color:var(--gold-lt);text-decoration:none;
+  line-height:2.1;transition:color .2s;}
+.ct-links a:hover{color:#fff;}
+.ct-links a svg{flex-shrink:0;stroke:currentColor;fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ct-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:1.4rem;}
+.btn-cta{background:var(--gold);color:var(--ink);border:none;cursor:pointer;
+  font-family:var(--sans);font-size:.88rem;font-weight:700;
+  padding:12px 22px;border-radius:10px;display:inline-flex;align-items:center;
+  gap:7px;transition:.2s;text-decoration:none;}
+.btn-cta:hover{background:var(--gold-lt);}
+.btn-cta svg,.btn-cta2 svg{width:14px;height:14px;stroke:currentColor;fill:none;
+  stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.btn-cta2{background:transparent;color:var(--gold-lt);
+  border:1.5px solid rgba(240,216,150,.35);cursor:pointer;
+  font-family:var(--sans);font-size:.88rem;font-weight:600;
+  padding:12px 22px;border-radius:10px;transition:.2s;text-decoration:none;
+  display:inline-flex;align-items:center;gap:7px;}
+.btn-cta2:hover{background:rgba(240,216,150,.08);}
+.pkg-dark{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+  border-radius:15px;padding:26px;}
+.pkg-dark-label{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
+  color:var(--gold);margin-bottom:.9rem;}
+.pkg-dark-row{display:flex;justify-content:space-between;font-size:.84rem;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.pkg-dark-row:last-child{border-bottom:none;}
+.pkg-dk{color:rgba(255,255,255,.5);}
+.pkg-dv-y{color:var(--teal-lt);font-weight:700;}
+.pkg-dv-s{color:var(--gold-lt);font-weight:700;}
+.pkg-dv-n{color:rgba(255,255,255,.55);font-weight:700;}
+
+/* FOOTER */
+footer{background:#0d0b08;padding:26px 6%;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.fl{font-family:var(--mono);font-size:.73rem;color:rgba(255,255,255,.38);line-height:1.9;}
+.fl strong{color:rgba(255,255,255,.65);}
+.fl a{color:rgba(255,255,255,.38);text-decoration:none;}
+.fr-copy{font-size:.73rem;color:rgba(255,255,255,.3);}
+
+/* ANIMATIONS */
+.reveal{opacity:0;transform:translateY(16px);
+  transition:opacity .55s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:920px){
+  .hero{grid-template-columns:1fr;padding:100px 5% 60px;}
+  .hero-right{display:none;}
+  .hero h1{font-size:2.5rem;}
+  .stat-row{grid-template-columns:repeat(2,1fr);}
+  .steps{grid-template-columns:1fr 1fr;}
+  .fg{grid-template-columns:1fr 1fr;}
+  .ag{grid-template-columns:1fr;}
+  .ob-g{grid-template-columns:1fr 1fr;}
+  .cta-in{grid-template-columns:1fr;}
+  .ai-grid{grid-template-columns:1fr;}
+  .pkg-g{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+}
+@media(max-width:600px){
+  .fg{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr;}
+  .ob-g{grid-template-columns:1fr;}
+  .trust-bar{flex-direction:column;align-items:center;}
+  .tb-item{border-right:none;border-bottom:1px solid rgba(20,18,14,.12);
+    width:100%;justify-content:center;padding:10px 0;}
+  .tb-item:last-child{border-bottom:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Edu<span>Flow</span> OMS</div>
+  <ul class="nav-links">
+    <li><a href="#overview">개요</a></li>
+    <li><a href="#workflow">업무 흐름</a></li>
+    <li><a href="#features">주요 기능</a></li>
+    <li><a href="#comparison">기능 비교</a></li>
+    <li><a href="#onboarding">도입 안내</a></li>
+  </ul>
+  <button class="btn-nav" onclick="document.getElementById('onboarding').scrollIntoView({behavior:'smooth'})">도입 문의</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-left">
+    <div class="eyebrow">유아교재·교구 전문 통합 주문관리 솔루션</div>
+    <h1>교재 유통의<br><em>전 업무를</em><br>하나로</h1>
+    <p class="hero-desc">주문관리, AS처리, 반품관리, 재고관리, 대금청구, 세금관리, 배송추적 등 교재 유통의 전 업무를 하나의 시스템으로 통합합니다.</p>
+    <div class="hero-kw">24시간 주문 접수 &nbsp;|&nbsp; 자연어 주문 &nbsp;|&nbsp; 직영·위탁 물류 대응</div>
+    <div class="hero-actions">
+      <button class="btn-fill" onclick="document.getElementById('overview').scrollIntoView({behavior:'smooth'})">
+        제품 소개 보기
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-stroke" onclick="document.getElementById('onboarding').scrollIntoView({behavior:'smooth'})">도입 문의</button>
+    </div>
+    <div class="hero-contact">
+      <a href="mailto:smallfox1403@naver.com">Contact : smallfox1403@naver.com</a>
+      <a href="tel:01035485366">Mobile : 010-3548-5366</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="ed-card">
+      <div class="ec-tag">본사 (교재 제작사)</div>
+      <div class="ec-name">EduFlow Master Edition</div>
+      <div class="ec-desc">주문·물류·명세서·청구·미수금·재고·AS·반품 전체 총괄</div>
+      <div class="ec-chips"><span class="ec-chip chip-gold">Windows 전용</span><span class="ec-chip chip-gold">전 기능 총괄</span></div>
+    </div>
+    <div class="ed-card">
+      <div class="ec-tag">지사용 — 선택 ①</div>
+      <div class="ec-name">Agent — Windows 앱</div>
+      <div class="ec-desc">대화면 그리드 최적화, 교재주문·조회, 자연어 주문 포함</div>
+      <div class="ec-chips"><span class="ec-chip chip-gold">자동 업데이트</span></div>
+    </div>
+    <div class="ed-card">
+      <div class="ec-tag">지사용 — 선택 ②</div>
+      <div class="ec-name">Agent — 웹+모바일</div>
+      <div class="ec-desc">브라우저·스마트폰, 교재주문·조회·모바일 최적화, 자연어 주문 포함</div>
+      <div class="ec-chips"><span class="ec-chip chip-teal">무설치</span><span class="ec-chip chip-teal">iOS·Android</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="tb-item"><div class="tb-num">24/7</div><div class="tb-text">언제든 주문 접수<br>시간 제약 없음</div></div>
+  <div class="tb-item"><div class="tb-num">자연어</div><div class="tb-text">자연어 주문 입력<br>전 에디션 지원</div></div>
+  <div class="tb-item"><div class="tb-num">999</div><div class="tb-text">999개 지사까지<br>확장 가능</div></div>
+  <div class="tb-item"><div class="tb-num">6</div><div class="tb-text">주문·물류·청구·미수금<br>재고·AS반품 일괄 처리</div></div>
+</div>
+
+<!-- OVERVIEW -->
+<section class="overview" id="overview">
+  <div class="sec-tag">Overview</div>
+  <h2 class="serif">EduFlow OMS 란?</h2>
+  <p class="sec-body">EduFlow OMS는 다년간의 현장 경험을 바탕으로 설계된 유아교재·교구 유통 전문 통합 주문관리 시스템입니다. 주문관리, AS처리, 반품관리, 재고관리, 대금청구, 세금관리, 배송추적 등 교재 유통의 전 업무를 하나의 시스템으로 통합하여 관리합니다. 본사는 모든 교재주문 및 배송, 수금과 관련한 제반업무를 총괄하며, 지사는 주문에 필요한 에디션을 선택하거나 혼용할 수 있습니다.</p>
+  <div class="stat-row reveal">
+    <div class="sc teal"><div class="sc-num">24/7</div><div class="sc-lbl">언제든<br>주문 접수</div></div>
+    <div class="sc ink"><div class="sc-num">6</div><div class="sc-lbl">핵심 업무<br>모듈 통합</div></div>
+    <div class="sc pur"><div class="sc-num">자연어</div><div class="sc-lbl">자연어<br>주문 입력</div></div>
+    <div class="sc gol"><div class="sc-num">999</div><div class="sc-lbl">999개 지사까지<br>확장 가능</div></div>
+  </div>
+  <div class="sec-tag">Product Structure</div>
+  <h2 class="serif">제품 구성</h2>
+  <p class="sec-body">도입 시 본사용 <strong>Master Edition</strong>과 지사용 <strong>Agent Edition</strong> 두 가지를 함께 제공합니다. 본사는 모든 교재주문 및 배송, 수금과 관련한 제반업무를 총괄하며, 지사는 주문에 필요한 에디션을 선택하거나 혼용할 수 있습니다.</p>
+  <div class="tbl-wrap reveal">
+    <table class="etbl">
+      <thead><tr>
+        <th>구분</th>
+        <th class="th-m">Master Edition<br><span style="font-weight:400;font-size:.72rem;">(본사용)</span></th>
+        <th class="th-w">Agent — Windows<br><span style="font-weight:400;font-size:.72rem;">(지사용)</span></th>
+        <th class="th-p">Agent — 웹+모바일<br><span style="font-weight:400;font-size:.72rem;">(지사용)</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><td>대상</td><td>교재 제작 본사 운영팀</td><td>사무실 PC 전담 직원</td><td>외근·모바일 중심 지사</td></tr>
+        <tr><td>플랫폼</td><td>Windows 전용</td><td>Windows 전용</td><td>브라우저 / iOS·Android</td></tr>
+        <tr><td>설치</td><td class="vp">불필요</td><td class="vp">불필요</td><td class="vy">불필요</td></tr>
+        <tr><td>업데이트</td><td class="vy">자동</td><td class="vy">자동</td><td class="vy">불필요</td></tr>
+        <tr><td>자연어 주문</td><td class="vn">—</td><td class="vy">포함</td><td class="vy">포함</td></tr>
+        <tr><td>주요 기능</td><td>전 기능 총괄 관리</td><td>교재주문·조회</td><td>교재주문·조회·모바일 최적화</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="workflow" id="workflow">
+  <div class="sec-tag">End-to-End Workflow</div>
+  <h2 class="serif">주문에서 정산까지,<br>끊기지 않는 6단계 흐름</h2>
+  <div class="hl reveal">
+    <div class="hl-num">24/7</div>
+    <div>
+      <div class="hl-t">24시간 주문 접수 — 업무 시간 외에도 놓치는 주문이 없습니다</div>
+      <div class="hl-d">지사 담당자가 야간·주말에 작성한 주문도 시스템에 즉시 기록됩니다. 본사는 다음 업무일 출근과 동시에 모든 주문을 확인하고 처리를 시작합니다.</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step reveal"><div class="step-n">01 &nbsp;주문 수신</div><div class="step-t">24시간 주문 즉시 확인</div><div class="step-d">지사의 24시간 주문을 본사가 즉시 확인. 상품·수량·배송지 자동 정리</div></div>
+    <div class="step reveal"><div class="step-n">02 &nbsp;출하 지시</div><div class="step-t">거래명세서 자동 작성</div><div class="step-d">물류(직영·위탁) 형태에 따라 출고처리, 거래명세서 자동 작성</div></div>
+    <div class="step reveal"><div class="step-n">03 &nbsp;배송 추적</div><div class="step-t">실시간 배송 현황</div><div class="step-d">물류사 시스템 직접 연동. 송장번호·배송단계·도착 예정 실시간 조회</div></div>
+    <div class="step reveal"><div class="step-n">04 &nbsp;청구·입금</div><div class="step-t">거래청구서 자동 생성</div><div class="step-d">배송 완료 후 거래청구서 자동 생성 (미수금 연동). 입금 확인 및 관리</div></div>
+    <div class="step reveal"><div class="step-n">05 &nbsp;미수금 관리</div><div class="step-t">미납 자동 분류·추적</div><div class="step-d">미납 건 자동 분류. 지사별·월별 미수금 추적 및 알림</div></div>
+    <div class="step reveal"><div class="step-n">06 &nbsp;재고·AS·반품</div><div class="step-t">재고·AS·반품 일괄 처리</div><div class="step-d">실시간 재고 현황, AS 접수·처리 추적, 반품 접수 및 정산 반영</div></div>
+  </div>
+</section>
+
+<!-- MASTER FEATURES -->
+<section class="features" id="features">
+  <div class="sec-tag">Master Edition — 본사용 핵심 기능</div>
+  <h2 class="serif">본사 운영팀이 매일 사용하는 기능들</h2>
+  <p class="sec-body">교재 제작 본사 운영팀 전용. 주문 접수부터 정산까지 전 업무를 하나의 시스템으로 처리합니다.</p>
+  <div class="fg">
+    <div class="fc reveal"><div class="fc-lbl">주문 관리</div><div class="fc-t">전국 지사 통합 수신·처리</div><ul><li>전국 지사 주문 통합 조회 (날짜·지사·상태 필터)</li><li>주문 등록·수정·복사·삭제 및 거래명세서 출력</li><li>처리 결과 지사 자동 반영, 엑셀 내보내기</li></ul></div>
+    <div class="fc reveal"><div class="fc-lbl">물류·배송 추적</div><div class="fc-t">직영·위탁 모두 지원</div><ul><li>직영 물류 — 거래명세서 출력, 운송장 출력 파일 작성</li><li>위탁 물류 — 출고리스트 자동 작성, 출고 후 운송장번호 자동 입력 (엑셀파일 연동)</li><li>배송 단계별 실시간 상태 업데이트</li></ul></div>
+    <div class="fc reveal"><div class="fc-lbl">청구·미수금 관리</div><div class="fc-t">정산 자동화</div><ul><li>배송 완료 후 거래청구서 자동 작성</li><li>미수금 자동 연동 및 지사별 추적</li><li>월별 정산 리포트·입금 현황 대시보드</li></ul></div>
+    <div class="fc reveal"><div class="fc-lbl">재고 관리</div><div class="fc-t">실시간 재고 현황</div><ul><li>상품·교구별 실시간 재고 조회</li><li>최소 재고 기준 경보 (색상 경고 표시)</li><li>연도별 비교 분석, 엑셀 출력</li></ul></div>
+    <div class="fc reveal"><div class="fc-lbl">AS·반품 관리</div><div class="fc-t">접수부터 완료까지</div><ul><li>지사 AS 접수 (사진 3장 첨부) 자동 수신</li><li>처리 기록, 완료 통보</li><li>반품 접수·처리 및 재고·정산 자동 반영</li></ul></div>
+    <div class="fc reveal"><div class="fc-lbl">지사·사용자 관리</div><div class="fc-t">보안 및 권한</div><ul><li>지사 계정 발급 및 권한 등급 설정</li><li>계정 정보 이메일 자동 발송</li><li>접속 로그 조회 및 PC 시리얼 인증</li></ul></div>
+  </div>
+</section>
+
+<!-- AGENT EDITION -->
+<section class="agent">
+  <div class="sec-tag">Agent Edition — 지사용 에디션</div>
+  <h2 class="serif">지사 환경에 맞는 두 가지 선택</h2>
+  <p class="sec-body">두 에디션 모두 자연어 주문 기능이 포함됩니다. 필요에 따라 혼용도 가능합니다.</p>
+  <div class="ag">
+    <div class="ac win reveal">
+      <div class="ac-tag win">① Windows 앱 (설치형)</div>
+      <div class="ac-n win">사무실 PC 전담 환경</div>
+      <div class="ac-s">대화면 그리드와 인쇄·출력 기능이 최적화된 에디션. 업데이트 자동 처리.</div>
+      <ul><li>대화면(1920x1080) 그리드 최적화</li><li>주문 등록·수정·거래명세서 출력</li><li>배송 현황 실시간 조회</li><li>고객·거래처 관리 및 이력 조회</li><li>AS 접수 (사진 첨부), 공지 수신</li><li>자동 업데이트 (HTTP 패치)</li><li>✦ 자연어 주문 기능 포함</li></ul>
+    </div>
+    <div class="ac web reveal">
+      <div class="ac-tag web">② 웹 + 모바일 (무설치)</div>
+      <div class="ac-n web">브라우저·스마트폰 환경</div>
+      <div class="ac-s">설치 없이 PC·태블릿·스마트폰 모두 지원. 업데이트 불필요.</div>
+      <ul><li>설치 없이 브라우저 URL 접속</li><li>스마트폰 홈화면 앱으로 추가</li><li>주문 등록·수정·조회 (터치 최적화)</li><li>배송 현황 조회, 고객 관리</li><li>AS 접수 (카메라 직접 촬영)</li><li>업데이트 자동 적용 (새로고침)</li><li>✦ 자연어 주문 기능 포함</li></ul>
+    </div>
+  </div>
+  <div class="combo reveal">
+    <div class="combo-t">③ 두 에디션 혼용 제공</div>
+    <div class="combo-d">필요에 따라 Windows 앱과 웹+모바일을 동시에 제공할 수 있습니다. 사무실에서는 PC 앱으로, 외근 시에는 스마트폰으로 — 동일한 데이터를 두 환경에서 함께 활용합니다.</div>
+  </div>
+  <!-- 자연어 주문 -->
+  <div class="ai-box reveal">
+    <div class="ai-grid">
+      <div>
+        <div class="ai-tag">자연어 주문 기능</div>
+        <div class="ai-h">말하듯이 입력하면<br>주문서가 완성됩니다</div>
+        <div class="ai-d">지사 담당자가 "꽃님어린이집 교재 A 50세트, 교구 C 30개 주문"처럼 자연어로 입력하면 상품 코드, 수량, 금액, 배송처를 자동으로 인식하고 주문서를 완성합니다. 담당자는 내용을 확인한 후 한 번에 등록합니다.</div>
+        <div class="ai-eff">자연어 주문 기능을 이용하면 3시간 주문 입력 작업을 단 30분 이내에 완성할 수 있습니다.</div>
+        <div class="ai-ft">주요 특징</div>
+        <ul class="ai-fl">
+          <li>자연어 텍스트 입력으로 주문 내용 처리</li>
+          <li>자연어 저장 및 재사용으로 주문 작성 시간 최소화</li>
+          <li>Windows 앱 및 웹+모바일 전 에디션 지원</li>
+        </ul>
+      </div>
+      <div>
+        <div class="ai-ex-l">입력 예시</div>
+        <div class="ai-in">"꽃님어린이집 교재 A 50세트, 교구 C 30개 주문"</div>
+        <div class="ai-rl">자동 처리 결과</div>
+        <table class="ai-r">
+          <thead><tr><th>배송처</th><th>상품</th><th>수량</th><th>금액</th></tr></thead>
+          <tbody>
+            <tr><td>꽃님어린이집</td><td>교재 A (A-001)</td><td>50세트</td><td>750,000</td></tr>
+            <tr><td>꽃님어린이집</td><td>교구 C (C-003)</td><td>30개</td><td>630,000</td></tr>
+            <tr><td colspan="3" style="text-align:right;color:rgba(255,255,255,.4);font-size:.76rem;">합계</td><td class="tot">1,380,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="comparison" id="comparison">
+  <div class="sec-tag">Full Comparison</div>
+  <h2 class="serif">에디션별 기능 비교표</h2>
+  <p class="sec-body">Master Edition(본사용), Agent — Windows(지사용), Agent — 웹+모바일(지사용) 세 에디션의 기능을 한눈에 비교하세요.</p>
+  <div class="cmp-wrap reveal">
+    <table class="cmp">
+      <thead><tr>
+        <th>기능</th>
+        <th class="th-m">Master Edition<span class="csub">(본사용)</span></th>
+        <th class="th-w">Agent — Windows<span class="csub">(지사용)</span></th>
+        <th class="th-p">Agent — 웹+모바일<span class="csub">(지사용)</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><td>24시간 주문 접수</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>자연어 주문 입력</td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>전 지사 주문 통합 조회</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>주문 등록·수정·삭제</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>거래명세서 자동 작성·출력</td><td><span class="cp">자동</span></td><td><span class="cy">✓</span></td><td><span class="cp">PDF</span></td></tr>
+        <tr><td>거래청구서 자동 작성·미수금 연동</td><td><span class="cp">자동</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>세금관리 (부가세 처리)</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>직영·위탁 물류 출하 지시</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>물류사 연동·배송 추적</td><td><span class="cy">✓</span></td><td><span class="cp">조회</span></td><td><span class="cp">조회</span></td></tr>
+        <tr><td>재고 현황 실시간 조회</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>AS 접수 (사진 첨부)</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cp">카메라</span></td></tr>
+        <tr><td>AS 처리·배정·완료 추적</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>반품 접수 및 처리 관리</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>고객(거래처) 관리</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cp">조회+입력</span></td></tr>
+        <tr><td>지사별 매출 분석 차트</td><td><span class="cy">✓</span></td><td><span class="cp">자사분</span></td><td><span class="cp">자사분</span></td></tr>
+        <tr><td>교재·교구 상품 관리</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>지사 계정·권한 관리</td><td><span class="cy">✓</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td></tr>
+        <tr><td>공지·이메일 수신</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cp">알림</span></td></tr>
+        <tr><td>엑셀 내보내기</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cp">웹 다운</span></td></tr>
+        <tr><td>대화면 그리드 최적화</td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cp">PC 자동</span></td></tr>
+        <tr><td>스마트폰 터치 UI</td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>설치</td><td><span class="cp">불필요</span></td><td><span class="cp">불필요</span></td><td><span class="cp">불필요</span></td></tr>
+        <tr><td>업데이트</td><td><span class="cp">자동</span></td><td><span class="cp">자동</span></td><td><span class="cp">불필요</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ONBOARDING -->
+<section class="onboarding" id="onboarding">
+  <div class="sec-tag">Onboarding Process</div>
+  <h2 class="serif">도입 흐름 4단계</h2>
+  <div class="ob-g">
+    <div class="ob-c reveal"><div class="ob-n">01</div><div class="ob-t">환경 분석 &amp; 계약</div><ul><li>지사 수·운영 환경·에디션 선택 상담</li><li>DB 서버 및 네트워크 환경 구성</li><li>도입 일정 확정</li><li>개발업무 담당자 선정</li></ul></div>
+    <div class="ob-c reveal"><div class="ob-n">02</div><div class="ob-t">데이터 이관 &amp; 설정</div><ul><li>교재·교구 상품 마스터 이관</li><li>지사 정보, 계정, 거래처 데이터 업로드</li><li>상품 코드 구성</li></ul></div>
+    <div class="ob-c reveal"><div class="ob-n">03</div><div class="ob-t">시범 운영</div><ul><li>에디션별 시범 운용 (윈도우/모바일)</li><li>각 2주 병행 운영 및 즉시 패치</li></ul></div>
+    <div class="ob-c reveal"><div class="ob-n">04</div><div class="ob-t">전사 배포 &amp; 지원</div><ul><li>전국 지사 에디션별 일괄 배포</li><li>자동 업데이트 설정 및 정기 백업</li></ul></div>
+  </div>
+  <div class="ob-note">
+    <p>* 24시간 운영서버는 도입사 자체 운영 또는 위탁 운영을 선택할 수 있습니다.</p>
+    <p>* 프로그램 도입에 필요한 기간은 대체로 6개월 정도가 소요됩니다.</p>
+  </div>
+  <div class="sec-tag" style="margin-top:1.8rem;">Included in Package</div>
+  <h2 class="serif" style="margin-bottom:1.1rem;">도입 시 제공 내역</h2>
+  <div class="pkg-g reveal">
+    <div class="pkg-r"><span class="pkg-k">본사용 EduFlow Master</span><span class="pkg-v">포함</span></div>
+    <div class="pkg-r"><span class="pkg-k">물류사 시스템 연동</span><span class="pkg-v">포함</span></div>
+    <div class="pkg-r"><span class="pkg-k">지사용 Windows 앱</span><span class="pkg-v sel">선택</span></div>
+    <div class="pkg-r"><span class="pkg-k">기초 데이터 이관 지원</span><span class="pkg-v">포함</span></div>
+    <div class="pkg-r"><span class="pkg-k">지사용 웹+모바일</span><span class="pkg-v sel">선택</span></div>
+    <div class="pkg-r"><span class="pkg-k">본사·지사 담당자 교육</span><span class="pkg-v">포함</span></div>
+    <div class="pkg-r"><span class="pkg-k">자연어 주문 기능</span><span class="pkg-v sel">선택</span></div>
+    <div class="pkg-r"><span class="pkg-k">자동 업데이트</span><span class="pkg-v">포함</span></div>
+    <div class="pkg-r"><span class="pkg-k">약정 기간</span><span class="pkg-v">없음</span></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec">
+  <div class="cta-in">
+    <div class="cta-left">
+      <h2>교재 유통의 전 업무,<br><em>하나의 시스템</em>으로</h2>
+      <p>다년간의 현장 경험을 바탕으로 설계된 EduFlow OMS. 도입 문의 및 자세한 안내는 아래 연락처로 편하게 연락 주십시오.</p>
+      <div class="ct-links">
+        <a href="mailto:smallfox1403@naver.com">
+          <svg width="15" height="15" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          smallfox1403@naver.com
+        </a>
+        <a href="tel:01035485366">
+          <svg width="15" height="15" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          010-3548-5366
+        </a>
+      </div>
+      <div class="ct-btns">
+        <a href="mailto:smallfox1403@naver.com" class="btn-cta">
+          이메일 문의
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="tel:01035485366" class="btn-cta2">
+          전화 문의
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="pkg-dark">
+      <div class="pkg-dark-label">INCLUDED IN PACKAGE</div>
+      <div class="pkg-dark-row"><span class="pkg-dk">본사용 EduFlow Master</span><span class="pkg-dv-y">포함</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">지사용 Windows 앱</span><span class="pkg-dv-s">선택</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">지사용 웹+모바일</span><span class="pkg-dv-s">선택</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">자연어 주문 기능</span><span class="pkg-dv-s">선택</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">물류사 시스템 연동</span><span class="pkg-dv-y">포함</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">기초 데이터 이관 지원</span><span class="pkg-dv-y">포함</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">본사·지사 담당자 교육</span><span class="pkg-dv-y">포함</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">자동 업데이트</span><span class="pkg-dv-y">포함</span></div>
+      <div class="pkg-dark-row"><span class="pkg-dk">약정 기간</span><span class="pkg-dv-n">없음</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">
+    <strong>EduFlow OMS</strong> &nbsp;·&nbsp; 유아교재 통합 주문관리 시스템<br>
+    <a href="mailto:smallfox1403@naver.com">smallfox1403@naver.com</a> &nbsp;·&nbsp; 010-3548-5366
+  </div>
+  <div class="fr-copy">© 2025 EduFlow OMS. All rights reserved.</div>
+</footer>
+
+<script>
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
